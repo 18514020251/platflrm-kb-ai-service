@@ -1,0 +1,22 @@
+Metadata-Version: 2.4
+Name: platform-kb-ai-service
+Version: 0.1.0
+Summary: Python KB/AI service for enterprise knowledge base and assistant modules.
+Requires-Python: >=3.11
+Requires-Dist: fastapi>=0.110.0
+Requires-Dist: uvicorn[standard]>=0.27.0
+Requires-Dist: pydantic-settings>=2.2.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: httpx>=0.27.0
+Requires-Dist: sse-starlette>=2.0.0
+Requires-Dist: langchain>=0.3.0
+Requires-Dist: langchain-openai>=0.3.0
+Requires-Dist: langchain-community>=0.3.0
+Requires-Dist: langgraph>=0.2.0
+Requires-Dist: chromadb>=0.5.0
+Requires-Dist: tiktoken>=0.7.0
+Provides-Extra: ai
+Requires-Dist: ragflow-sdk>=0.18.0; extra == "ai"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: ruff>=0.5.0; extra == "dev"

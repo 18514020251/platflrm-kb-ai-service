@@ -1,18 +1,12 @@
 import asyncio
-import os
 from collections.abc import AsyncGenerator
 
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.schemas.rag import RagChatRequest, RagChatResponse
 from app.services.ragflow_service import RagFlowService
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage
 
-
-
-
-
+from app.services.llm_service import create_chat_model
 
 
 class RagService:
@@ -60,24 +54,7 @@ class RagService:
             ]
         )
 
-        api_key = os.getenv("DEEPSEEK_API_KEY")
-        llm_model = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
-        base_url = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-
-        if not api_key:
-            return RagChatResponse(
-                answer="当前未配置 DEEPSEEK_API_KEY，无法调用真实大模型。",
-                citations=citations,
-                rejected=True,
-                reject_reason="LLM_CONFIG_MISSING",
-            )
-
-        llm = ChatOpenAI(
-            model=llm_model,
-            api_key=api_key,
-            base_url=base_url,
-            temperature=0.3,
-        )
+        llm = create_chat_model()
 
         prompt = ChatPromptTemplate.from_messages(
             [
@@ -98,15 +75,25 @@ class RagService:
 
         chain = prompt | llm
 
-        result = await chain.ainvoke(
-            {
-                "question": request.question,
-                "contexts": context_text,
-            }
-        )
+        try:
+            result = await chain.ainvoke(
+                {
+                    "question": request.question,
+                    "contexts": context_text,
+                }
+            )
+            answer = str(result.content)
+
+        except Exception as exc:
+            return RagChatResponse(
+                answer=f"调用大模型失败：{type(exc).__name__}: {exc}",
+                citations=citations,
+                rejected=True,
+                reject_reason="LLM_CALL_FAILED",
+            )
 
         return RagChatResponse(
-            answer=str(result.content),
+            answer=answer,
             citations=citations,
             rejected=False,
             reject_reason=None,
@@ -141,4 +128,4 @@ class RagService:
     def _split_for_mock_stream(text: str) -> list[str]:
         """把中文文本拆成较小片段，模拟大模型流式输出。"""
         chunk_size = 8
-        return [text[index : index + chunk_size] for index in range(0, len(text), chunk_size)]
+        return [text[index: index + chunk_size] for index in range(0, len(text), chunk_size)]

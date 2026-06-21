@@ -3,10 +3,6 @@ from app.core.config import get_settings
 from langchain_openai import ChatOpenAI
 
 
-DEFAULT_MODEL = "deepseek-chat"
-DEFAULT_BASE_URL = "https://api.deepseek.com"
-
-
 def create_chat_model() -> ChatOpenAI:
     """创建 OpenAI-compatible 聊天模型客户端。"""
 

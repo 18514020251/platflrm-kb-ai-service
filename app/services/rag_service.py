@@ -38,11 +38,19 @@ class RagService:
         )
 
     async def chat(self, request: RagChatRequest) -> RagChatResponse:
-        contexts = await self.ragflow_service.retrieve(
-            question=request.question,
-            top_k=request.safe_top_k(),
-            category_id=request.category_id,
-        )
+        try:
+            contexts = await self.ragflow_service.retrieve(
+                question=request.question,
+                top_k=request.safe_top_k(),
+                category_id=request.category_id,
+            )
+        except Exception as exc:
+            return RagChatResponse(
+                answer=f"知识库检索失败：{type(exc).__name__}: {exc}",
+                citations=[],
+                rejected=True,
+                reject_reason="RETRIEVAL_FAILED",
+            )
 
         citations = [item.to_citation() for item in contexts]
 
@@ -57,9 +65,7 @@ class RagService:
         context_text = self._build_context_text(contexts)
 
         llm = create_chat_model()
-
         prompt = build_rag_answer_prompt()
-
         chain = prompt | llm
 
         try:

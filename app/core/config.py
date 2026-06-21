@@ -41,14 +41,22 @@ class Settings(BaseSettings):
     workflow_base_url: str = Field(default="http://localhost:8084", alias="WORKFLOW_BASE_URL")
     workflow_internal_token: str = Field(default="dev-internal-token", alias="WORKFLOW_INTERNAL_TOKEN")
 
+    ragflow_enabled: bool = Field(default=False, alias="RAGFLOW_ENABLED")
     ragflow_base_url: str = Field(default="http://localhost:9380", alias="RAGFLOW_BASE_URL")
     ragflow_api_key: str | None = Field(default=None, alias="RAGFLOW_API_KEY")
     ragflow_dataset_ids: str | None = Field(default=None, alias="RAGFLOW_DATASET_IDS")
 
+    ragflow_page_size: int = Field(default=5, alias="RAGFLOW_PAGE_SIZE")
+    ragflow_similarity_threshold: float = Field(default=0.2, alias="RAGFLOW_SIMILARITY_THRESHOLD")
+    ragflow_vector_similarity_weight: float = Field(default=0.3, alias="RAGFLOW_VECTOR_SIMILARITY_WEIGHT")
+    ragflow_top_k: int = Field(default=1024, alias="RAGFLOW_TOP_K")
+    ragflow_keyword: bool = Field(default=True, alias="RAGFLOW_KEYWORD")
+    ragflow_highlight: bool = Field(default=False, alias="RAGFLOW_HIGHLIGHT")
+
     deepseek_api_key: str | None = Field(default=None, alias="DEEPSEEK_API_KEY")
-    deepseek_model: str | None = Field(default="deepseek-chat", alias="DEEPSEEK_MODEL")
-    deepseek_base_url: str | None = Field(default=None, alias="DEEPSEEK_BASE_URL")
-    deepseek_temperature: float = 0.3
+    deepseek_model: str = Field(default="deepseek-chat", alias="DEEPSEEK_MODEL")
+    deepseek_base_url: str = Field(default="https://api.deepseek.com", alias="DEEPSEEK_BASE_URL")
+    deepseek_temperature: float = Field(default=0.3, alias="DEEPSEEK_TEMPERATURE")
 
     llm_provider: str = Field(default="mock", alias="LLM_PROVIDER")
     llm_model: str = Field(default="mock-chat", alias="LLM_MODEL")

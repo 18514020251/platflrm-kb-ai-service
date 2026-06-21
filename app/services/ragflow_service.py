@@ -306,26 +306,20 @@ class RagFlowService:
     @staticmethod
     def _stable_int_id(value: Any, fallback: int) -> int:
         """
-        将任意值转换为稳定的正整数 ID。
+        将 RAGFlow 的字符串 ID 转成稳定的整数 ID。
 
-        RAGFlow 的 chunk/document id 通常是字符串格式。
-        旧 Java DTO 使用 Long 类型，所以需要生成稳定的正整数保证兼容性。
-
-        Args:
-            value: 待转换的值（通常是字符串 ID）
-            fallback: 转换失败时的备选值
-
-        Returns:
-            转换后的正整数 ID
+        原 Java DTO 里的 chunkId / documentId 是 Long。
+        RAGFlow 返回的 id 通常是字符串，所以这里做一个兼容转换。
         """
+
         if value is None:
             return fallback
 
         text = str(value)
 
-        # 如果已经是数字字符串，直接转换
         if text.isdigit():
             return int(text)
 
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+
         return int(digest[:15], 16) % 9_000_000_000 + 1_000_000_000

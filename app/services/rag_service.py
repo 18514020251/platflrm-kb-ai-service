@@ -1,11 +1,9 @@
 import asyncio
 from collections.abc import AsyncGenerator
 
-from langchain_core.prompts import ChatPromptTemplate
-
+from app.prompts.rag_answer import build_rag_answer_prompt
 from app.schemas.rag import RagChatRequest, RagChatResponse
 from app.services.ragflow_service import RagFlowService
-
 from app.services.llm_service import create_chat_model
 
 
@@ -27,6 +25,18 @@ class RagService:
     def __init__(self, ragflow_service: RagFlowService | None = None) -> None:
         self.ragflow_service = ragflow_service or RagFlowService()
 
+    @staticmethod
+    def _build_context_text(contexts) -> str:
+        return "\n\n".join(
+            [
+                f"【资料 {index + 1}】\n"
+                f"标题：{item.document_title}\n"
+                f"分类：{item.category_name}\n"
+                f"内容：{item.content}"
+                for index, item in enumerate(contexts)
+            ]
+        )
+
     async def chat(self, request: RagChatRequest) -> RagChatResponse:
         contexts = await self.ragflow_service.retrieve(
             question=request.question,
@@ -44,34 +54,11 @@ class RagService:
                 reject_reason="NO_CONTEXT",
             )
 
-        context_text = "\n\n".join(
-            [
-                f"【资料 {index + 1}】\n"
-                f"标题：{item.document_title}\n"
-                f"分类：{item.category_name}\n"
-                f"内容：{item.content}"
-                for index, item in enumerate(contexts)
-            ]
-        )
+        context_text = self._build_context_text(contexts)
 
         llm = create_chat_model()
 
-        prompt = ChatPromptTemplate.from_messages(
-            [
-                (
-                    "system",
-                    "你是企业知识库问答助手。"
-                    "你必须基于给定的知识库资料回答问题。"
-                    "如果资料不足以回答，请明确说明不能可靠回答，不要编造。",
-                ),
-                (
-                    "human",
-                    "用户问题：{question}\n\n"
-                    "知识库资料：\n{contexts}\n\n"
-                    "请基于以上资料回答用户问题。",
-                ),
-            ]
-        )
+        prompt = build_rag_answer_prompt()
 
         chain = prompt | llm
 
@@ -129,3 +116,7 @@ class RagService:
         """把中文文本拆成较小片段，模拟大模型流式输出。"""
         chunk_size = 8
         return [text[index: index + chunk_size] for index in range(0, len(text), chunk_size)]
+
+
+
+

@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     ragflow_api_key: str | None = Field(default=None, alias="RAGFLOW_API_KEY")
     ragflow_dataset_ids: str | None = Field(default=None, alias="RAGFLOW_DATASET_IDS")
 
+    deepseek_api_key: str | None = Field(default=None, alias="DEEPSEEK_API_KEY")
+    deepseek_model: str | None = Field(default="deepseek-chat", alias="DEEPSEEK_MODEL")
+    deepseek_base_url: str | None = Field(default=None, alias="DEEPSEEK_BASE_URL")
+    deepseek_temperature: float = 0.3
+
     llm_provider: str = Field(default="mock", alias="LLM_PROVIDER")
     llm_model: str = Field(default="mock-chat", alias="LLM_MODEL")
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")

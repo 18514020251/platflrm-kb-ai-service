@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from enum import StrEnum
+
 
 def to_camel(value: str) -> str:
     """将 snake_case 转为 camelCase。
@@ -29,7 +31,7 @@ class ApiModel(BaseModel):
 
     model_config = ConfigDict(
         populate_by_name=True,
-        alias_generator=to_camel, # 指定别名生成函数器
+        alias_generator=to_camel,  # 指定别名生成函数器
     )
 
 
@@ -150,6 +152,61 @@ class RagChatResponse(ApiModel):
     citations: list[RagCitation] = Field(default_factory=list)
     rejected: bool = False
     reject_reason: str | None = None
+
+
+class RetrievalMode(StrEnum):
+    """对齐 Java RetrievalMode。"""
+
+    KEYWORD = "KEYWORD"
+    VECTOR = "VECTOR"
+    HYBRID_RRF = "HYBRID_RRF"
+    ENHANCED_RRF = "ENHANCED_RRF"
+
+
+class KnowledgeRagContextRequest(ApiModel):
+    """对齐 Java KnowledgeRagContextRequest。
+
+    Java 字段：
+    - question
+    - topK
+    - categoryId
+    - retrievalMode
+    """
+
+    question: str = Field(
+        ...,
+        min_length=1,
+        max_length=500,
+        description="用户问题",
+    )
+
+    top_k: int | None = Field(
+        default=5,
+        ge=1,
+        le=20,
+        description="召回数量",
+    )
+
+    category_id: int | None = Field(
+        default=None,
+        description="分类ID",
+    )
+
+    retrieval_mode: RetrievalMode | None = Field(
+        default=RetrievalMode.HYBRID_RRF,
+        description="检索模式",
+    )
+
+    @field_validator("question")
+    def question_must_not_be_blank(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("问题不能为空")
+        return normalized
+
+    def safe_top_k(self) -> int:
+        value = self.top_k if self.top_k is not None else 5
+        return max(1, min(value, 20))
 
 
 class RetrievedContext(ApiModel):

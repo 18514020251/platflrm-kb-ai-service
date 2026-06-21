@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 # 导入 api 目录下的各个接口模块
 # 每个模块里通常都会定义一个 router 对象
-from app.api import assistant, health, rag
+from app.api import assistant, health, internal_rag, rag
 
 
 # 创建总路由对象
@@ -21,3 +21,7 @@ api_router.include_router(rag.router)
 # 注册智能助手模块的路由
 # assistant.router 来自 app/api/assistant.py
 api_router.include_router(assistant.router)
+
+# 注册内部 RAG 模块的路由
+# internal_rag.router 来自 app/api/internal_rag.py
+api_router.include_router(internal_rag.router)
